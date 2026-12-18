@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "ShopProfile": {
+      "title": "ShopProfile",
+      "description": "Shopkeeper store profile, receipt contact details, and 30-day free trial / subscription status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "shopName": { "type": "string", "description": "Shop display name shown on receipts and UPI QR" },
+        "address": { "type": "string", "description": "Shop address shown on bill receipts" },
+        "mobile": { "type": "string", "description": "Shop mobile number shown on bill receipts" },
+        "upiId": { "type": "string", "description": "Merchant UPI VPA for dynamic payment QR codes" },
+        "gstNumber": { "type": "string", "description": "Optional GSTIN printed on GST-enabled bills" },
+        "defaultGstPercent": { "type": "number", "description": "Default GST percentage rate when GST toggle is enabled" },
+        "trialStartMs": { "type": "integer", "description": "Epoch milliseconds when 1-month free trial started" },
+        "subscriptionStatus": { "type": "string", "enum": ["TRIAL", "ACTIVE", "EXPIRED"] },
+        "subscriptionPlan": { "type": "string", "enum": ["FREE_TRIAL", "MONTHLY_199", "YEARLY_1499"] },
+        "subscriptionValidUntilMs": { "type": "integer", "description": "Epoch milliseconds until subscription/trial expires" },
+        "billCounter": { "type": "integer", "description": "Sequential bill counter for invoice numbering" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update" }
+      },
+      "required": ["userId", "shopName", "address", "mobile", "upiId", "trialStartMs", "subscriptionStatus", "subscriptionPlan", "subscriptionValidUntilMs", "billCounter", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory item supporting packaged unit pricing or loose weight (KG/gram) pricing with automatic stock.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "barcode": { "type": "string" },
+        "category": { "type": "string" },
+        "pricingType": { "type": "string", "enum": ["UNIT", "WEIGHT"] },
+        "pricePerUnit": { "type": "number", "description": "Selling price per piece or per KG" },
+        "costPrice": { "type": "number", "description": "Cost price per piece or per KG for profit reports" },
+        "stockQuantity": { "type": "number", "description": "Current stock in pieces or KG" },
+        "lowStockThreshold": { "type": "number", "description": "Threshold to trigger low stock alert" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "barcode", "category", "pricingType", "pricePerUnit", "costPrice", "stockQuantity", "lowStockThreshold", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Saved customer with Baki/Jama khata balance and returning special discount percentage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "specialDiscountPercent": { "type": "number" },
+        "bakiBalance": { "type": "number" },
+        "totalJama": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "visitCount": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "address", "specialDiscountPercent", "bakiBalance", "totalJama", "totalSpent", "visitCount", "createdAt", "updatedAt"]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Completed POS bill with itemized goods, discounts, UPI/Cash/Baki payment breakdown.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "billNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountType": { "type": "string", "enum": ["FLAT", "PERCENT"] },
+        "discountValue": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "specialDiscountPercent": { "type": "number" },
+        "specialDiscountAmount": { "type": "number" },
+        "gstEnabled": { "type": "boolean" },
+        "gstPercent": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "bakiAmount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["CASH", "UPI", "BAKI", "SPLIT"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "billNumber", "customerId", "customerName", "customerPhone", "items", "subtotal", "discountType", "discountValue", "discountAmount", "specialDiscountPercent", "specialDiscountAmount", "totalAmount", "paidAmount", "bakiAmount", "paymentMode", "createdAt", "updatedAt"]
+    },
+    "KhataEntry": {
+      "title": "KhataEntry",
+      "description": "Customer Baki (debit) or Jama (credit payment) ledger transaction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "billId": { "type": "string" },
+        "type": { "type": "string", "enum": ["BAKI", "JAMA"] },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["CASH", "UPI", "BILL"] },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "customerId", "customerName", "billId", "type", "amount", "paymentMode", "note", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/shop/profile": {
+      "schema": { "$ref": "#/entities/ShopProfile" },
+      "description": "Shopkeeper profile, address, phone, UPI ID, and trial/subscription state"
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Shop product inventory with barcodes, unit/weight pricing, and stock counts"
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Saved customers with Baki/Jama balances and special discount percentages"
+    },
+    "/users/{userId}/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Generated bills and receipts"
+    },
+    "/users/{userId}/khata/{entryId}": {
+      "schema": { "$ref": "#/entities/KhataEntry" },
+      "description": "Customer Baki and Jama ledger entries"
+    }
+  }
+}
